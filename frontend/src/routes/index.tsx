@@ -94,6 +94,14 @@ function Index() {
     enabled: !!user,
   });
 
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["todos"] });
+
+  const toggle = useMutation({
+    mutationFn: (t: Todo) => updateTodo(t.id, { completed: !t.completed }),
+    onSuccess: () => invalidate(),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   // Loading state consistente para SSR - servidor y cliente renderizan lo mismo
   if (!ready) {
     return (
@@ -109,14 +117,6 @@ function Index() {
   if (!user) {
     return <Navigate to="/login" replace />;
   }
-
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["todos"] });
-
-  const toggle = useMutation({
-    mutationFn: (t: Todo) => updateTodo(t.id, { completed: !t.completed }),
-    onSuccess: () => invalidate(),
-    onError: (e: Error) => toast.error(e.message),
-  });
 
   return (
     <div className="min-h-screen bg-background">
